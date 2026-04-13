@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Detailing 2026</title>
+
+<style>
+body{
+margin:0;
+font-family:Inter, sans-serif;
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+}
+
+header{
+padding:20px;
+text-align:center;
+font-size:22px;
+font-weight:600;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 20px;
+}
+
+.lang button{
+background:#1e293b;
+color:white;
+border:none;
+padding:6px 10px;
+border-radius:8px;
+cursor:pointer;
+margin-left:5px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:rgba(30,41,59,0.6);
+backdrop-filter:blur(12px);
+border:1px solid rgba(255,255,255,0.05);
+padding:20px;
+border-radius:20px;
+margin-bottom:20px;
+}
+
+h2{margin-top:0;}
+
+.btn{
+background:#22c55e;
+color:white;
+border:none;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.btn.active{background:#166534;}
+
+input{
+width:100%;
+padding:10px;
+margin:5px 0;
+border-radius:10px;
+border:none;
+}
+
+input[type=checkbox]{accent-color:#22c55e;}
+
+.car-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.car-option{
+padding:12px;
+border-radius:12px;
+background:#1e293b;
+cursor:pointer;
+text-align:center;
+border:1px solid rgba(255,255,255,0.05);
+}
+
+.car-option.active{
+background:#22c55e;
+color:black;
+font-weight:600;
+}
+
+.slot{
+display:inline-block;
+padding:8px 12px;
+margin:5px;
+border-radius:10px;
+background:#1e293b;
+cursor:pointer;
+}
+
+.slot.active{background:#22c55e;}
+.slot.busy{background:#7f1d1d;cursor:not-allowed;}
+
+.order{
+background:#1e293b;
+padding:10px;
+border-radius:12px;
+margin-top:10px;
+}
+
+.link-btn{
+color:#22c55e;
+font-weight:600;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+<div><b id="app_title">CRM Detailing 2026</b></div>
+<div class="lang">
+<button onclick="setLang('ru')">RU</button>
+<button onclick="setLang('en')">EN</button>
+<button onclick="setLang('ka')">GE</button>
+</div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2 id="t_service"></h2>
+<button class="btn" onclick="selectService(this,'basic',200)" id="s1"></button>
+<button class="btn" onclick="selectService(this,'deep',350)" id="s2"></button>
+<button class="btn" onclick="selectService(this,'all',500)" id="s3"></button>
+</div>
+
+<div class="card">
+<h2 id="t_car"></h2>
+<div class="car-grid">
+<div class="car-option" onclick="selectCar(this,0,'sedan')" id="c1"></div>
+<div class="car-option" onclick="selectCar(this,20,'hatch')" id="c2"></div>
+<div class="car-option" onclick="selectCar(this,40,'crossover')" id="c3"></div>
+<div class="car-option" onclick="selectCar(this,60,'suv')" id="c4"></div>
+<div class="car-option" onclick="selectCar(this,50,'minivan')" id="c5"></div>
+<div class="car-option" onclick="selectCar(this,30,'coupe')" id="c6"></div>
+</div>
+</div>
+
+<div class="card">
+<h2 id="t_extras"></h2>
+<label><input type="checkbox" value="50"> <span id="e1"></span></label>
+<label><input type="checkbox" value="40"> <span id="e2"></span></label>
+<label><input type="checkbox" value="50"> <span id="e3"></span></label>
+<label><input type="checkbox" value="30"> <span id="e4"></span></label>
+</div>
+
+<div class="card">
+<h2 id="t_address"></h2>
+<input id="address">
+</div>
+
+<div class="card">
+<h2 id="t_date"></h2>
+<input type="date" id="date">
+</div>
+
+<div class="card">
+<h2 id="t_time"></h2>
+<div id="slots"></div>
+</div>
+
+<div class="card">
+<input id="name" placeholder="">
+<input id="phone" placeholder="">
+<button class="btn" onclick="createOrder()" id="t_create"></button>
+</div>
+
+<div id="orders"></div>
+
+</div>
+
+<script>
+let lang='ru';
+
+const T={
+ru:{service:"Услуга",car:"Авто",extras:"Доп услуги",address:"Адрес",date:"Дата",time:"Время",create:"Создать",
+basic:"Поверхностная — 2 часа",deep:"Глубокая — 3 часа",all:"Все включено — 4 часа",
+sedan:"Седан",hatch:"Хэтчбек",crossover:"Кроссовер",suv:"SUV",minivan:"Минивэн",coupe:"Купе",
+e1:"Повышенное загрязнение",e2:"Шерсть",e3:"Защита кожи",e4:"Защита пластика",
+name:"ФИО",phone:"Телефон"},
+
+en:{service:"Service",car:"Car",extras:"Extras",address:"Address",date:"Date",time:"Time",create:"Create",
+basic:"Basic — 2h",deep:"Deep — 3h",all:"All inclusive — 4h",
+sedan:"Sedan",hatch:"Hatchback",crossover:"Crossover",suv:"SUV",minivan:"Minivan",coupe:"Coupe",
+e1:"Heavy dirt",e2:"Pet hair",e3:"Leather protection",e4:"Plastic protection",
+name:"Name",phone:"Phone"},
+
+ka:{service:"სერვისი",car:"მანქანა",extras:"დამატებები",address:"მისამართი",date:"თარიღი",time:"დრო",create:"შექმნა",
+basic:"სტანდარტი — 2სთ",deep:"ღრმა — 3სთ",all:"ყველა ჩათვლით — 4სთ",
+sedan:"სედანი",hatch:"ჰეჩბექი",crossover:"კროსოვერი",suv:"ჯიპი",minivan:"მინივენი",coupe:"კუპე",
+e1:"დაბინძურება",e2:"თმა",e3:"კანის დაცვა",e4:"პლასტიკის დაცვა",
+name:"სახელი",phone:"ტელეფონი"}
+};
+
+function setLang(l){
+lang=l;
+
+// headers
+document.getElementById('t_service').innerText=T[l].service;
+document.getElementById('t_car').innerText=T[l].car;
+document.getElementById('t_extras').innerText=T[l].extras;
+document.getElementById('t_address').innerText=T[l].address;
+document.getElementById('t_date').innerText=T[l].date;
+document.getElementById('t_time').innerText=T[l].time;
+document.getElementById('t_create').innerText=T[l].create;
+
+// services
+document.getElementById('s1').innerText=T[l].basic;
+document.getElementById('s2').innerText=T[l].deep;
+document.getElementById('s3').innerText=T[l].all;
+
+// cars
+document.getElementById('c1').innerText=T[l].sedan;
+document.getElementById('c2').innerText=T[l].hatch;
+document.getElementById('c3').innerText=T[l].crossover;
+document.getElementById('c4').innerText=T[l].suv;
+document.getElementById('c5').innerText=T[l].minivan;
+document.getElementById('c6').innerText=T[l].coupe;
+
+// extras
+document.getElementById('e1').innerText=T[l].e1;
+document.getElementById('e2').innerText=T[l].e2;
+document.getElementById('e3').innerText=T[l].e3;
+document.getElementById('e4').innerText=T[l].e4;
+
+// inputs
+document.getElementById('name').placeholder=T[l].name;
+document.getElementById('phone').placeholder=T[l].phone;
+}
+
+setLang('ru');
+
+let selectedService='',basePrice=0,selectedCar='',carExtra=0,selectedSlot='',busySlots={};
+const times=['10:00','12:00','14:00','16:00','18:00'];
+
+function selectService(btn,name,price){
+document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+selectedService=name;basePrice=price;
+}
+
+function selectCar(el,extra,name){
+document.querySelectorAll('.car-option').forEach(c=>c.classList.remove('active'));
+el.classList.add('active');
+selectedCar=name;carExtra=extra;
+}
+
+function renderSlots(){
+const date=document.getElementById('date').value;
+const c=document.getElementById('slots');c.innerHTML='';
+times.forEach(t=>{
+const k=date+'_'+t;
+const d=document.createElement('div');d.className='slot';d.innerText=t;
+if(busySlots[k]) d.classList.add('busy');
+else d.onclick=()=>{document.querySelectorAll('.slot').forEach(s=>s.classList.remove('active'));d.classList.add('active');selectedSlot=t;};
+c.appendChild(d);
+});
+}
+
+document.getElementById('date').addEventListener('change',renderSlots);
+
+function createOrder(){
+const name=document.getElementById('name').value;
+const phone=document.getElementById('phone').value;
+const date=document.getElementById('date').value;
+const address=document.getElementById('address').value;
+if(!name||!phone||!selectedService||!selectedCar||!selectedSlot||!date||!address){alert('fill all');return;}
+
+let sum=0,extras=[];
+document.querySelectorAll('input[type=checkbox]:checked').forEach(e=>{sum+=+e.value;extras.push(e.parentElement.innerText);});
+
+const total=basePrice+carExtra+sum;
+const key=date+'_'+selectedSlot;
+busySlots[key]=true;
+renderSlots();
+
+const details=`${selectedService}\n${selectedCar}\n${address}\n${date}\n${selectedSlot}\n${extras.join(', ')||'none'}\nTotal: ${total}`;
+const msg=encodeURIComponent(details+"\nContact: +995595506776");
+
+const order=document.createElement('div');
+order.className='order';
+order.innerHTML=`<b>${name}</b><br>${details.replace(/\n/g,'<br>')}<br><br><a class='link-btn' href='https://wa.me/995595506776?text=${msg}' target='_blank'>WhatsApp</a> | <a class='link-btn' href='https://t.me/share/url?text=${msg}' target='_blank'>Telegram</a>`;
+
+document.getElementById('orders').appendChild(order);
+}
+</script>
+
+</body>
+</html>
